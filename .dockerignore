@@ -7,3 +7,11 @@ __pycache__/
 .env
 .idea/
 .vscode/
+tests/
+data/users.json
+data/reports.json
+data/libraries/
+data/reports_attachments/
+data/public_url.txt
+data/github_token.txt
+data/email_config.json

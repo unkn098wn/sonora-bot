@@ -421,7 +421,7 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
     def test_downloads_menu_content(self):
         import bot
         text = bot.format_downloads_menu()
-        self.assertIn("v2.7.0", text)
+        self.assertIn("v2.8.0", text)
         self.assertIn("Студия кастомизации", text)
         self.assertIn("Aura Glow", text)
         self.assertIn("Android", text)
@@ -432,7 +432,7 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
     def test_features_card_content(self):
         import bot
         text = bot.format_features_card()
-        self.assertIn("v2.7.0", text)
+        self.assertIn("v2.8.0", text)
         self.assertIn("Студия кастомизации", text)
         self.assertIn("новые темы", text.lower())
         self.assertIn("живые фоны", text.lower())
@@ -447,16 +447,410 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
         callbacks = [b.callback_data for b in buttons if b.callback_data]
 
         # Verify Android APK link
-        android_urls = [u for u in urls if "Sonora-v2.7.0-Android.apk" in u]
+        android_urls = [u for u in urls if "Sonora-v2.8.0-Android.apk" in u]
         self.assertTrue(len(android_urls) >= 1)
 
         # Verify Windows Setup.exe link
-        windows_urls = [u for u in urls if "Sonora-v2.7.0-Setup.exe" in u]
+        windows_urls = [u for u in urls if "Sonora-v2.8.0-Setup.exe" in u]
         self.assertTrue(len(windows_urls) >= 1)
 
         # Verify direct document sending button
         self.assertIn("send_setup_doc", callbacks)
         self.assertIn("send_apk_doc", callbacks)
+
+
+class TestNamelessUsersAndKVStats(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.users_path = os.path.join(self.tmp_dir.name, "users.json")
+
+    async def asyncTearDown(self):
+        self.tmp_dir.cleanup()
+
+    async def test_nameless_users_same_first_name_do_not_overwrite(self):
+        um = UserManager(self.users_path)
+        u1 = await um.upsert_user(111111, username="", first_name="Максим", source="bot")
+        u2 = await um.upsert_user(222222, username="", first_name="Максим", source="bot")
+
+        self.assertEqual(len(um._users), 2)
+        self.assertEqual(u1["username"], "")
+        self.assertEqual(u2["username"], "")
+        self.assertEqual((await um.get_by_handle("111111"))["telegram_id"], 111111)
+        self.assertEqual((await um.get_by_handle("id222222"))["telegram_id"], 222222)
+
+        # Reload from disk to ensure persistence
+        um2 = UserManager(self.users_path)
+        self.assertEqual(len(um2._users), 2)
+
+    async def test_username_reassignment_preserves_old_user(self):
+        um = UserManager(self.users_path)
+        await um.upsert_user(111, username="coolname", first_name="First")
+        await um.upsert_user(222, username="coolname", first_name="Second")
+
+        self.assertEqual(len(um._users), 2)
+        self.assertEqual((await um.get_by_handle("coolname"))["telegram_id"], 222)
+        old_user = await um.get_by_telegram_id(111)
+        self.assertIsNotNone(old_user)
+        self.assertEqual(old_user["username"], "")
+
+    async def test_stats_dedup_google_email_and_ignore_guests(self):
+        um = UserManager(self.users_path)
+        await um.upsert_user(960674720, username="wezreg", first_name="Admin", source="bot")
+        await um.record_login(960674720, source="app", device="Android")
+        await um.upsert_email_user("dual@sonora.app", display_name="Dual")
+        await um.upsert_google_user("dual@sonora.app", display_name="Dual Google")
+        res_guest = await um.upsert_app_event({"account_id": "guest_default", "provider": "guest"})
+        self.assertIsNone(res_guest)
+
+        stats = um.compute_local_stats()
+        self.assertEqual(stats["total_users"], 2)
+        self.assertEqual(stats["telegram_bot_users"], 1)
+        self.assertEqual(stats["app_users"], 2)
+        self.assertEqual(stats["both_bot_and_app_users"], 1)
+        self.assertEqual(stats["breakdown"]["email"], 1)
+        self.assertEqual(stats["breakdown"]["google"], 1)
+        self.assertEqual(stats["breakdown"]["telegram"], 1)
+        self.assertEqual(stats["activity"]["online_now"], 2)
+
+    async def test_kv_sync_hydrates_and_pushes_missing_with_fallback(self):
+        mock_kv = MagicMock()
+        mock_kv.migrate_legacy = AsyncMock(return_value={"success": True})
+        mock_kv.export_all_users = AsyncMock(return_value=[
+            {
+                "user_id": "email_aabbccdd",
+                "email": "cloud@sonora.app",
+                "display_name": "Cloud User",
+                "provider": "email",
+                "providers": ["email"],
+                "sources": ["app", "cloud_sync"],
+                "app_used": True,
+                "cloud_sync_used": True,
+                "registered_at": "2026-11-25T10:00:00Z",
+                "last_seen_at": "2026-11-27T10:00:00Z",
+            }
+        ])
+        mock_kv.upsert_user = AsyncMock(return_value={"success": True})
+        mock_kv.fetch_stats = AsyncMock(return_value={
+            "success": True,
+            "total_users": 2,
+            "telegram_bot_users": 1,
+            "app_users": 2,
+            "both_bot_and_app_users": 1,
+            "breakdown": {"email": 1, "google": 0, "telegram": 1, "apple": 0, "cloud_sync": 1},
+            "activity": {"online_now": 1, "active_24h": 2, "active_7d": 2, "active_30d": 2},
+            "storage": {"kv_connected": True, "kv_users_count": 2},
+            "updated_at": "2026-11-27T12:00:00Z",
+        })
+
+        um = UserManager(self.users_path, kv_client=mock_kv)
+        # Local-only user created before KV sync
+        await um.upsert_user(960674720, username="wezreg", first_name="Admin", source="bot")
+        await asyncio.sleep(0)
+
+        mock_kv.upsert_user.reset_mock()
+        stats = await um.sync_with_kv(run_migration=True)
+        self.assertEqual(len(um._users), 2)
+        self.assertEqual(stats["total_users"], 2)
+        self.assertTrue(stats["storage"]["kv_connected"])
+        # Local-only user must have been pushed to KV during merge
+        mock_kv.upsert_user.assert_called()
+
+        # When KV goes offline, get_live_stats falls back to local_cache_fallback
+        mock_kv.fetch_stats = AsyncMock(return_value=None)
+        fallback = await um.get_live_stats(force_refresh=True)
+        self.assertEqual(fallback["total_users"], 2)
+        self.assertFalse(fallback["storage"]["kv_connected"])
+        self.assertEqual(fallback["storage"]["source"], "local_cache_fallback")
+
+
+class TestHTTPGatewayEndpoints(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        import bot
+        from aiohttp.test_utils import TestClient, TestServer
+
+        self.bot_mod = bot
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.orig_um = bot.user_manager
+        self.orig_sm = bot.session_manager
+        self.orig_avatars = bot.AVATARS_DIR
+        self.orig_bot = bot.active_bot_instance
+
+        bot.user_manager = UserManager(os.path.join(self.tmp_dir.name, "users.json"))
+        bot.session_manager = bot.SessionManager()
+        bot.AVATARS_DIR = os.path.join(self.tmp_dir.name, "avatars")
+        os.makedirs(bot.AVATARS_DIR, exist_ok=True)
+        bot.active_bot_instance = None
+
+        app = bot.create_http_app()
+        self.client = TestClient(TestServer(app))
+        await self.client.start_server()
+
+    async def asyncTearDown(self):
+        await self.client.close()
+        self.bot_mod.user_manager = self.orig_um
+        self.bot_mod.session_manager = self.orig_sm
+        self.bot_mod.AVATARS_DIR = self.orig_avatars
+        self.bot_mod.active_bot_instance = self.orig_bot
+        self.tmp_dir.cleanup()
+
+    async def test_link_telegram_and_verify_link_without_nameerror(self):
+        # Create email user and register target TG user
+        email_user = await self.bot_mod.user_manager.upsert_email_user("appuser@sonora.app", display_name="AppUser")
+        await self.bot_mod.user_manager.upsert_user(777888, username="tgfriend", first_name="Friend")
+
+        resp1 = await self.client.post("/api/account/link-telegram", json={
+            "user_id": email_user["user_id"],
+            "telegram_handle": "@tgfriend",
+        })
+        self.assertEqual(resp1.status, 200)
+        data1 = await resp1.json()
+        self.assertTrue(data1["success"])
+
+        sess = await self.bot_mod.session_manager.get_latest_session("tgfriend")
+        self.assertIsNotNone(sess)
+
+        # Wrong code -> 401
+        bad = await self.client.post("/api/account/verify-link", json={
+            "user_id": email_user["user_id"],
+            "type": "telegram",
+            "target": "@tgfriend",
+            "code": "000000",
+        })
+        self.assertEqual(bad.status, 401)
+
+        # Valid code -> 200 & merges cleanly
+        ok = await self.client.post("/api/account/verify-link", json={
+            "user_id": email_user["user_id"],
+            "type": "telegram",
+            "target": "@tgfriend",
+            "code": sess.code,
+        })
+        self.assertEqual(ok.status, 200)
+        ok_data = await ok.json()
+        self.assertTrue(ok_data["verified"])
+        self.assertEqual(ok_data["linked_telegram"], "@tgfriend")
+
+    async def test_nameless_tg_user_verify_otp_by_numeric_id(self):
+        await self.bot_mod.user_manager.upsert_user(555444333, username="", first_name="Максим", source="bot")
+        sess = await self.bot_mod.session_manager.generate_otp("555444333", telegram_id=555444333)
+
+        resp = await self.client.post("/api/verify-otp", json={
+            "handle": "@555444333",
+            "code": sess.code,
+            "device": "Android (Смартфон)",
+        })
+        self.assertEqual(resp.status, 200)
+        data = await resp.json()
+        self.assertTrue(data["verified"])
+        self.assertEqual(data["user_id"], "tg_555444333")
+        self.assertEqual(data["telegram_id"], 555444333)
+
+    async def test_google_complete_and_users_track_and_stats_and_avatar_persist(self):
+        # 1. Google OAuth completion persists user
+        self.bot_mod.session_manager.create_oauth_session("gauth_123")
+        g_resp = await self.client.post("/api/google-complete", json={
+            "session_id": "gauth_123",
+            "email": "guser@gmail.com",
+            "name": "G User",
+        })
+        self.assertEqual(g_resp.status, 200)
+
+        # 2. /api/users/track registers email user & ignores guest
+        t_resp = await self.client.post("/api/users/track", json={
+            "account_id": "email_11223344",
+            "email": "euser@gmail.com",
+            "provider": "email",
+            "source": "app",
+            "event": "register",
+        })
+        self.assertEqual(t_resp.status, 200)
+
+        guest_resp = await self.client.post("/api/users/track", json={
+            "account_id": "guest_default",
+        })
+        self.assertEqual((await guest_resp.json()).get("ignored"), "guest")
+
+        # 3. /api/stats & /health report total_users == 2
+        s_resp = await self.client.get("/api/stats")
+        s_json = await s_resp.json()
+        self.assertEqual(s_json["total_users"], 2)
+        self.assertEqual(s_json["breakdown"]["google"], 1)
+        self.assertEqual(s_json["breakdown"]["email"], 1)
+
+        h_resp = await self.client.get("/health")
+        h_json = await h_resp.json()
+        self.assertEqual(h_json["users_count"], 2)
+
+        # 4. On-demand avatar download persists avatar_file to disk
+        await self.bot_mod.user_manager.upsert_user(999111, username="avtest", first_name="Av")
+        avatar_path = os.path.join(self.bot_mod.AVATARS_DIR, "999111.jpg")
+        with open(avatar_path, "wb") as f:
+            f.write(b"\xff\xd8\xff\xe0MOCKJPEG")
+
+        mock_bot = MagicMock()
+        self.bot_mod.active_bot_instance = mock_bot
+        with patch.object(self.bot_mod, "download_telegram_avatar", AsyncMock(return_value="999111.jpg")):
+            av_resp = await self.client.get("/api/avatar/avtest")
+            self.assertEqual(av_resp.status, 200)
+
+        reloaded = UserManager(self.bot_mod.user_manager.db_path)
+        u_reloaded = await reloaded.get_by_telegram_id(999111)
+        self.assertEqual(u_reloaded.get("avatar_file"), "999111.jpg")
+
+
+class TestStatsCardsAndHtmlEscaping(unittest.TestCase):
+    def test_format_stats_and_status_cards(self):
+        import bot
+        stats = {
+            "total_users": 4,
+            "telegram_bot_users": 2,
+            "app_users": 3,
+            "both_bot_and_app_users": 1,
+            "breakdown": {"email": 1, "google": 1, "telegram": 2, "apple": 0, "cloud_sync": 2},
+            "activity": {"online_now": 1, "active_24h": 3, "active_7d": 4, "active_30d": 4},
+            "storage": {"kv_connected": True, "kv_users_count": 4, "local_cache_count": 2, "migrated_legacy_count": 1},
+            "updated_at": "2026-11-27T15:00:00Z",
+        }
+        card = bot.format_stats_card(stats, "1ч 5м 0с")
+        self.assertIn("Всего уникальных пользователей:</b> <b>4</b>", card)
+        self.assertIn("Пользователи TG-бота:</b> <b>2</b>", card)
+        self.assertIn("Аккаунты приложения:</b> <b>3</b>", card)
+        self.assertIn("Cloudflare KV подключён", card)
+        self.assertIn("(МСК)", card)
+
+        status_card = bot.format_status_card(4, "1ч 5м 0с", stats=stats)
+        self.assertIn("Всего уникальных пользователей:</b> <b>4</b>", status_card)
+        self.assertIn("TG-бот: <b>2</b>", status_card)
+        self.assertIn("Cloudflare KV:</b> 🟢 Подключён", status_card)
+
+    def test_nameless_welcome_and_html_escaping(self):
+        import bot
+        text = bot.format_registered_welcome("<Max & Co>", "", "123456", 600, telegram_id=987654321)
+        self.assertIn("&lt;Max &amp; Co&gt;", text)
+        self.assertIn("ID: <code>987654321</code>", text)
+        self.assertNotIn("@None", text)
+        self.assertNotIn("@user", text)
+
+        new_text = bot.format_new_registration_card("<A>", "", "654321", 600, telegram_id=112233)
+        self.assertIn("&lt;A&gt;", new_text)
+        self.assertIn("112233", new_text)
+
+    def test_stats_keyboard_admin_vs_user(self):
+        import bot
+        adm_kb = bot.get_stats_keyboard(user_id=ADMIN_ID)
+        adm_cbs = [b.callback_data for r in adm_kb.inline_keyboard for b in r]
+        self.assertIn("adm_sync_kv", adm_cbs)
+        self.assertIn("admin_panel", adm_cbs)
+
+        usr_kb = bot.get_stats_keyboard(user_id=12345)
+        usr_cbs = [b.callback_data for r in usr_kb.inline_keyboard for b in r]
+        self.assertNotIn("adm_sync_kv", usr_cbs)
+
+
+class TestTelegramBotHandlers(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        import bot
+        from aiogram import Dispatcher
+
+        self.bot_mod = bot
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.orig_um = bot.user_manager
+        self.orig_sm = bot.session_manager
+        self.orig_rm = bot.reports_manager
+        self.orig_last_menu = dict(bot.user_last_menu)
+
+        bot.user_manager = UserManager(os.path.join(self.tmp_dir.name, "users.json"))
+        bot.session_manager = bot.SessionManager()
+        bot.reports_manager = ReportsManager(os.path.join(self.tmp_dir.name, "reports.json"))
+        bot.user_last_menu.clear()
+
+        self.mock_bot = MagicMock()
+        self.mock_bot.send_message = AsyncMock(side_effect=lambda **kw: MagicMock(message_id=101, chat=MagicMock(id=kw["chat_id"])))
+        self.mock_bot.delete_message = AsyncMock()
+        self.mock_bot.get_user_profile_photos = AsyncMock(return_value=MagicMock(total_count=0, photos=[]))
+
+        self.dp = Dispatcher()
+        self.handlers = bot.register_bot_handlers(self.dp, self.mock_bot)
+
+    async def asyncTearDown(self):
+        self.bot_mod.user_manager = self.orig_um
+        self.bot_mod.session_manager = self.orig_sm
+        self.bot_mod.reports_manager = self.orig_rm
+        self.bot_mod.user_last_menu.clear()
+        self.bot_mod.user_last_menu.update(self.orig_last_menu)
+        self.tmp_dir.cleanup()
+
+    def _make_message(self, user_id: int, text: str, username: str = "", first_name: str = "User"):
+        msg = MagicMock()
+        msg.text = text
+        msg.caption = None
+        msg.chat = MagicMock(id=user_id)
+        msg.from_user = MagicMock(
+            id=user_id,
+            username=username or None,
+            first_name=first_name,
+            last_name="",
+            full_name=first_name,
+        )
+        msg.delete = AsyncMock()
+        msg.answer = AsyncMock()
+        return msg
+
+    def test_commands_list_includes_stats(self):
+        cmds = self.bot_mod.get_bot_commands_list()
+        names = [c.command for c in cmds]
+        self.assertIn("stats", names)
+        self.assertIn("status", names)
+        self.assertIn("admin", names) if "admin" in names else None
+
+    async def test_on_start_registers_nameless_users_and_handles_auth_deeplink(self):
+        m1 = self._make_message(111222, "/start", username="", first_name="Максим")
+        m2 = self._make_message(333444, "/start auth_sess_99", username="", first_name="Максим")
+
+        await self.handlers["on_start"](m1)
+        await self.handlers["on_start"](m2)
+
+        self.assertEqual(len(self.bot_mod.user_manager._users), 2)
+        u1 = await self.bot_mod.user_manager.get_by_telegram_id(111222)
+        u2 = await self.bot_mod.user_manager.get_by_telegram_id(333444)
+        self.assertEqual(u1["username"], "")
+        self.assertEqual(u2["username"], "")
+        self.assertTrue(u1["bot_used"])
+        self.assertTrue(u2["bot_used"])
+
+        # Both received OTP codes in send_message
+        sent_texts = [call.kwargs["text"] for call in self.mock_bot.send_message.call_args_list]
+        self.assertEqual(len(sent_texts), 2)
+        self.assertIn("111222", sent_texts[0])
+        self.assertIn("автоматически создан", sent_texts[1].lower())
+
+    async def test_on_stats_status_and_admin_panel_show_live_user_counts(self):
+        await self.bot_mod.user_manager.upsert_user(960674720, username="wezreg", first_name="Admin", source="bot")
+        await self.bot_mod.user_manager.upsert_email_user("listener@sonora.app", display_name="Listener")
+
+        stats_msg = self._make_message(960674720, "/stats", username="wezreg", first_name="Admin")
+        await self.handlers["on_stats"](stats_msg)
+        stats_text = self.mock_bot.send_message.call_args.kwargs["text"]
+        self.assertIn("Всего уникальных пользователей:</b> <b>2</b>", stats_text)
+        self.assertIn("Пользователи TG-бота:</b> <b>1</b>", stats_text)
+        self.assertIn("Аккаунты приложения:</b> <b>1</b>", stats_text)
+
+        status_msg = self._make_message(960674720, "/status", username="wezreg", first_name="Admin")
+        await self.handlers["on_status"](status_msg)
+        status_text = self.mock_bot.send_message.call_args.kwargs["text"]
+        self.assertIn("Всего уникальных пользователей:</b> <b>2</b>", status_text)
+
+        admin_msg = self._make_message(960674720, "/admin", username="wezreg", first_name="Admin")
+        await self.handlers["on_admin_panel"](admin_msg)
+        admin_text = self.mock_bot.send_message.call_args.kwargs["text"]
+        self.assertIn("Всего уникальных: <b>2</b>", admin_text)
+        self.assertIn("Обращения и баги", admin_text)
+
+        # Non-admin denied
+        non_admin_msg = self._make_message(555666, "/admin", username="guestuser", first_name="Guest")
+        await self.handlers["on_admin_panel"](non_admin_msg)
+        non_admin_msg.answer.assert_called_once()
+        self.assertIn("Доступ ограничен", non_admin_msg.answer.call_args.args[0])
 
 
 if __name__ == "__main__":

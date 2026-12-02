@@ -10,5 +10,7 @@ services:
         value: 9127762870:AAHJXJL9EADvRAeTh8zdblhBbbjLxvBtPgU
       - key: SONORA_BOT_USERNAME
         value: sonoramus1c_bot
+      - key: SONORA_CF_WORKER_URL
+        value: https://sonora-website.sonoramusic.workers.dev
       - key: PORT
         value: 8088
