@@ -8,6 +8,14 @@ __pycache__/
 .idea/
 .vscode/
 tests/
+avatars/
+downloads/
+cloudflared.exe
+*.exe
+*.apk
+*.zip
+*.tar.gz
+*.part
 data/users.json
 data/reports.json
 data/libraries/

@@ -8,11 +8,10 @@ echo           SONORA MUSIC - TELEGRAM AUTH BOT AND GATEWAY
 echo ============================================================
 echo.
 
-set "SONORA_BOT_TOKEN=9127762870:AAHJXJL9EADvRAeTh8zdblhBbbjLxvBtPgU"
 set "SONORA_AUTH_PORT=8088"
 set "SONORA_BOT_USERNAME=sonoramus1c_bot"
 
-echo [*] Токен бота: @sonoramus1c_bot
+echo [*] Токен бота: @sonoramus1c_bot (читается из .env или SONORA_BOT_TOKEN)
 echo [*] Запуск шлюза SonoraAuthBot на порту 8088...
 echo.
 

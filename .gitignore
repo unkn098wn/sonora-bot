@@ -5,10 +5,15 @@ __pycache__/
 .env
 .idea/
 .vscode/
-# Exclude files exceeding GitHub's 100MB limit
+# Exclude runtime artifacts, PII, and large release binaries
+avatars/
 downloads/
 cloudflared.exe
 *.exe
+*.apk
+*.zip
+*.tar.gz
+*.part
 data/public_url.txt
 data/github_token.txt
 data/email_config.json
