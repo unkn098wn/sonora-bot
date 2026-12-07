@@ -421,7 +421,7 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
     def test_downloads_menu_content(self):
         import bot
         text = bot.format_downloads_menu()
-        self.assertIn("v2.8.0", text)
+        self.assertIn("v2.9.0", text)
         self.assertIn("Студия кастомизации", text)
         self.assertIn("Aura Glow", text)
         self.assertIn("Android", text)
@@ -432,7 +432,7 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
     def test_features_card_content(self):
         import bot
         text = bot.format_features_card()
-        self.assertIn("v2.8.0", text)
+        self.assertIn("v2.9.0", text)
         self.assertIn("Студия кастомизации", text)
         self.assertIn("новые темы", text.lower())
         self.assertIn("живые фоны", text.lower())
@@ -447,11 +447,11 @@ class TestDownloadsAndFeaturesCard(unittest.TestCase):
         callbacks = [b.callback_data for b in buttons if b.callback_data]
 
         # Verify Android APK link
-        android_urls = [u for u in urls if "Sonora-v2.8.0-Android.apk" in u]
+        android_urls = [u for u in urls if "Sonora-v2.9.0-Android.apk" in u]
         self.assertTrue(len(android_urls) >= 1)
 
         # Verify Windows Setup.exe link
-        windows_urls = [u for u in urls if "Sonora-v2.8.0-Setup.exe" in u]
+        windows_urls = [u for u in urls if "Sonora-v2.9.0-Setup.exe" in u]
         self.assertTrue(len(windows_urls) >= 1)
 
         # Verify direct document sending button
@@ -900,11 +900,11 @@ class TestTokenFailFastAndAdditionalRoutes(unittest.IsolatedAsyncioTestCase):
             client = TestClient(TestServer(bot.create_http_app()))
             await client.start_server()
             try:
-                # 1. /api/version returns 2.8.0 manifest
+                # 1. /api/version returns 2.9.0 manifest
                 v_resp = await client.get("/api/version")
                 self.assertEqual(v_resp.status, 200)
                 v_json = await v_resp.json()
-                self.assertEqual(v_json["version"], "2.8.0")
+                self.assertEqual(v_json["version"], "2.9.0")
 
                 # 2. Invalid email -> 400; valid email -> 200 demo code -> verify -> 200
                 bad_email = await client.post("/api/send-email-otp", json={"email": "not-an-email"})
@@ -1091,8 +1091,8 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
         dl_kb = self.bot_mod.get_download_keyboard()
         dl_urls = [b.url for row in dl_kb.inline_keyboard for b in row if b.url]
         self.assertIn(expected_site, dl_urls)
-        self.assertTrue(any("Sonora-v2.8.0-Android-armeabi-v7a.apk" in u for u in dl_urls))
-        self.assertTrue(any("Sonora-v2.8.0-Android-arm64-v8a.apk" in u for u in dl_urls))
+        self.assertTrue(any("Sonora-v2.9.0-Android-armeabi-v7a.apk" in u for u in dl_urls))
+        self.assertTrue(any("Sonora-v2.9.0-Android-arm64-v8a.apk" in u for u in dl_urls))
 
         privacy_cb = self._make_callback(data="privacy_menu")
         await self.handlers["on_privacy_menu_call"](privacy_cb)
@@ -1120,7 +1120,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cmd_urls, [f"{expected_site}/privacy"])
 
     async def test_send_file_with_cleanup_calls_callback_answer_once_on_success_and_error(self):
-        sample_file = os.path.join(self.dl_dir, "Sonora-v2.8.0-Setup.exe")
+        sample_file = os.path.join(self.dl_dir, "Sonora-v2.9.0-Setup.exe")
         with open(sample_file, "wb") as f:
             f.write(b"MZ_SAMPLE_SETUP")
 
@@ -1128,7 +1128,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
         await self.handlers["send_file_with_cleanup"](
             callback=cb_ok,
             file_path=sample_file,
-            filename="Sonora-v2.8.0-Setup.exe",
+            filename="Sonora-v2.9.0-Setup.exe",
             caption="Setup caption",
         )
         self.assertEqual(cb_ok.answer.await_count, 1)
@@ -1141,7 +1141,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
         await self.handlers["send_file_with_cleanup"](
             callback=cb_err,
             file_path=sample_file,
-            filename="Sonora-v2.8.0-Setup.exe",
+            filename="Sonora-v2.9.0-Setup.exe",
             caption="Setup caption",
         )
         self.assertEqual(cb_err.answer.await_count, 1)
@@ -1167,13 +1167,13 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
 
         def fake_get(url, **kwargs):
             requested_urls.append(url)
-            if url.endswith("Sonora-v2.8.0-Android-armeabi-v7a.apk"):
+            if url.endswith("Sonora-v2.9.0-Android-armeabi-v7a.apk"):
                 return _FakeHttpResponse(
                     status=200,
                     chunks=[payload_bytes[:200], payload_bytes[200:]],
                     headers={"content-length": str(len(payload_bytes))},
                 )
-            if url.endswith("Sonora-v2.8.0-Setup.exe"):
+            if url.endswith("Sonora-v2.9.0-Setup.exe"):
                 # Simulate truncated response
                 return _FakeHttpResponse(
                     status=200,
@@ -1184,7 +1184,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
 
         with patch("config_kv.aiohttp.ClientSession", side_effect=lambda *a, **kw: _FakeClientSession(fake_get)):
             path1 = await self.config_kv.ensure_download_file(
-                "Sonora-v2.8.0-Android-armeabi-v7a.apk",
+                "Sonora-v2.9.0-Android-armeabi-v7a.apk",
                 downloads_dir=self.dl_dir,
             )
             self.assertIsNotNone(path1)
@@ -1194,12 +1194,12 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(requested_urls), 1)
             self.assertEqual(
                 requested_urls[0],
-                "https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android-armeabi-v7a.apk",
+                "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk",
             )
 
             # Second call hits local cache without HTTP
             path2 = await self.config_kv.ensure_download_file(
-                "Sonora-v2.8.0-Android-armeabi-v7a.apk",
+                "Sonora-v2.9.0-Android-armeabi-v7a.apk",
                 downloads_dir=self.dl_dir,
             )
             self.assertEqual(path2, path1)
@@ -1207,7 +1207,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
 
             # Truncated download fails safely and cleans up .part file
             bad_setup = await self.config_kv.ensure_download_file(
-                "Sonora-v2.8.0-Setup.exe",
+                "Sonora-v2.9.0-Setup.exe",
                 downloads_dir=self.dl_dir,
             )
             self.assertIsNone(bad_setup)
@@ -1244,16 +1244,16 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cb_apk.answer.await_count, 1)
                 cb_apk.message.answer_document.assert_awaited_once()
                 doc_arg = cb_apk.message.answer_document.call_args.args[0]
-                self.assertEqual(doc_arg.filename, "Sonora-v2.8.0-Android-armeabi-v7a.apk")
+                self.assertEqual(doc_arg.filename, "Sonora-v2.9.0-Android-armeabi-v7a.apk")
                 doc_kw = cb_apk.message.answer_document.call_args.kwargs
                 self.assertIn("armeabi-v7a", doc_kw["caption"])
                 btn_urls = [b.url for row in doc_kw["reply_markup"].inline_keyboard for b in row if b.url]
                 self.assertIn(
-                    "https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android-arm64-v8a.apk",
+                    "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-arm64-v8a.apk",
                     btn_urls,
                 )
                 self.assertIn(
-                    "https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android.apk",
+                    "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk",
                     btn_urls,
                 )
 
@@ -1275,7 +1275,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cb_setup.answer.await_count, 1)
                 self.assertEqual(
                     cb_setup.message.answer_document.call_args.args[0].filename,
-                    "Sonora-v2.8.0-Setup.exe",
+                    "Sonora-v2.9.0-Setup.exe",
                 )
 
                 cb_port = self._make_callback(data="send_portable")
@@ -1283,7 +1283,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cb_port.answer.await_count, 1)
                 self.assertEqual(
                     cb_port.message.answer_document.call_args.args[0].filename,
-                    "Sonora-v2.8.0-Windows-x64-Portable.zip",
+                    "Sonora-v2.9.0-Windows-x64-Portable.zip",
                 )
 
                 # send_all answers callback once and sends both Windows & Android files
@@ -1293,7 +1293,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 sent_names = [c.args[0].filename for c in cb_all.message.answer_document.call_args_list]
                 self.assertEqual(
                     sent_names,
-                    ["Sonora-v2.8.0-Setup.exe", "Sonora-v2.8.0-Android-armeabi-v7a.apk"],
+                    ["Sonora-v2.9.0-Setup.exe", "Sonora-v2.9.0-Android-armeabi-v7a.apk"],
                 )
 
             # 2. Custom Local Bot API (TELEGRAM_API_SERVER configured -> 2 GB limit allows Universal & ARM64 directly)
@@ -1309,7 +1309,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cb_uni.answer.await_count, 1)
                 self.assertEqual(
                     cb_uni.message.answer_document.call_args.args[0].filename,
-                    "Sonora-v2.8.0-Android.apk",
+                    "Sonora-v2.9.0-Android.apk",
                 )
 
                 cb_arm64_custom = self._make_callback(data="send_apk_arm64")
@@ -1317,7 +1317,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cb_arm64_custom.answer.await_count, 1)
                 self.assertEqual(
                     cb_arm64_custom.message.answer_document.call_args.args[0].filename,
-                    "Sonora-v2.8.0-Android-arm64-v8a.apk",
+                    "Sonora-v2.9.0-Android-arm64-v8a.apk",
                 )
 
     async def test_apk_github_failure_gracefully_returns_direct_links_never_missing_error(self):
@@ -1333,9 +1333,9 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 fb_call = cb_fail.message.answer.call_args_list[-1]
                 self.assertNotIn("не найден на сервере", fb_call.args[0])
                 fb_urls = [b.url for row in fb_call.kwargs["reply_markup"].inline_keyboard for b in row if b.url]
-                self.assertTrue(any("Sonora-v2.8.0-Android-armeabi-v7a.apk" in u for u in fb_urls))
-                self.assertTrue(any("Sonora-v2.8.0-Android-arm64-v8a.apk" in u for u in fb_urls))
-                self.assertTrue(any("Sonora-v2.8.0-Android.apk" in u for u in fb_urls))
+                self.assertTrue(any("Sonora-v2.9.0-Android-armeabi-v7a.apk" in u for u in fb_urls))
+                self.assertTrue(any("Sonora-v2.9.0-Android-arm64-v8a.apk" in u for u in fb_urls))
+                self.assertTrue(any("Sonora-v2.9.0-Android.apk" in u for u in fb_urls))
 
     async def test_http_downloads_fallback_redirects_to_github_or_serves_local(self):
         from aiohttp.test_utils import TestClient, TestServer
@@ -1344,25 +1344,25 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
         await client.start_server()
         try:
             # 1. Missing locally, known GitHub release asset -> 302 redirect
-            r_setup = await client.get("/downloads/Sonora-v2.8.0-Setup.exe", allow_redirects=False)
+            r_setup = await client.get("/downloads/Sonora-v2.9.0-Setup.exe", allow_redirects=False)
             self.assertEqual(r_setup.status, 302)
             self.assertEqual(
                 r_setup.headers.get("Location"),
-                "https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Setup.exe",
+                "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Setup.exe",
             )
 
-            r_armv7 = await client.get("/downloads/Sonora-v2.8.0-Android-armeabi-v7a.apk", allow_redirects=False)
+            r_armv7 = await client.get("/downloads/Sonora-v2.9.0-Android-armeabi-v7a.apk", allow_redirects=False)
             self.assertEqual(r_armv7.status, 302)
             self.assertEqual(
                 r_armv7.headers.get("Location"),
-                "https://github.com/unkn098wn/sonora-website/releases/download/v2.8.0/Sonora-v2.8.0-Android-armeabi-v7a.apk",
+                "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk",
             )
 
             # 2. Present locally -> 200 FileResponse
-            local_setup = os.path.join(self.dl_dir, "Sonora-v2.8.0-Setup.exe")
+            local_setup = os.path.join(self.dl_dir, "Sonora-v2.9.0-Setup.exe")
             with open(local_setup, "wb") as f:
                 f.write(b"LOCAL_EXE_BYTES")
-            r_local = await client.get("/downloads/Sonora-v2.8.0-Setup.exe", allow_redirects=False)
+            r_local = await client.get("/downloads/Sonora-v2.9.0-Setup.exe", allow_redirects=False)
             self.assertEqual(r_local.status, 200)
             self.assertEqual(await r_local.read(), b"LOCAL_EXE_BYTES")
 
@@ -1448,16 +1448,16 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                  patch.dict(os.environ, {"TELEGRAM_API_SERVER": ""}, clear=False):
                 expected_docs = {
                     "dl_menu": [],
-                    "send_apk": ["Sonora-v2.8.0-Android-armeabi-v7a.apk"],
-                    "send_apk_doc": ["Sonora-v2.8.0-Android-armeabi-v7a.apk"],
-                    "send_setup": ["Sonora-v2.8.0-Setup.exe"],
-                    "send_setup_doc": ["Sonora-v2.8.0-Setup.exe"],
-                    "send_portable": ["Sonora-v2.8.0-Windows-x64-Portable.zip"],
-                    "send_apk_armv7": ["Sonora-v2.8.0-Android-armeabi-v7a.apk"],
+                    "send_apk": ["Sonora-v2.9.0-Android-armeabi-v7a.apk"],
+                    "send_apk_doc": ["Sonora-v2.9.0-Android-armeabi-v7a.apk"],
+                    "send_setup": ["Sonora-v2.9.0-Setup.exe"],
+                    "send_setup_doc": ["Sonora-v2.9.0-Setup.exe"],
+                    "send_portable": ["Sonora-v2.9.0-Windows-x64-Portable.zip"],
+                    "send_apk_armv7": ["Sonora-v2.9.0-Android-armeabi-v7a.apk"],
                     "send_apk_arm64": [],
                     "send_all": [
-                        "Sonora-v2.8.0-Setup.exe",
-                        "Sonora-v2.8.0-Android-armeabi-v7a.apk",
+                        "Sonora-v2.9.0-Setup.exe",
+                        "Sonora-v2.9.0-Android-armeabi-v7a.apk",
                     ],
                     "privacy_menu": [],
                     "terms_menu": [],
@@ -1508,7 +1508,7 @@ class TestSiteUrlsAndDownloadDelivery(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(ans_inacc), 1)
                 self.assertEqual(
                     [m.document.filename for name, m in calls if name == "SendDocument"],
-                    ["Sonora-v2.8.0-Android-armeabi-v7a.apk"],
+                    ["Sonora-v2.9.0-Android-armeabi-v7a.apk"],
                 )
 
                 # Callback with message=None alerts cleanly once

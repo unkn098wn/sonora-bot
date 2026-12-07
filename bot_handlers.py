@@ -189,9 +189,10 @@ def format_new_registration_card(
 
 def format_downloads_menu() -> str:
     return (
-        "💿 <b>Официальные установщики Sonora Music v2.8.0 Obsidian Stage:</b>\n"
+        "💿 <b>Официальные установщики Sonora Music v2.9.0 Obsidian Architecture:</b>\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
-        "✨ <b>Новинки v2.8.0:</b>\n"
+        "✨ <b>Новинки v2.9.0:</b>\n"
+        "• Глобальный мини-плеер внизу на всех экранах, причёски и образ Канеки Кена, посадка маскота на полоске перемотки и реальный .mp3 экспорт.\n"
         "• 🤖 <b>Живой маскот:</b> 12 танцев (Rampage, Renegade, Get Sturdy, Wednesday, Apple Dance, Moonwalk/Breakdance и апгрейд старых), подбор под трек, одежда, кроссовки, глаза и ауры\n"
         "• 📱 <b>Мобильный плеер:</b> починена шапка, вкладки «Обложка/Винил/Текст/Очередь» и безопасная парковка маскота\n"
         "• 📊 <b>Облачная статистика и синк:</b> единая база пользователей через Cloudflare KV и починенное автообновление\n"
@@ -199,9 +200,9 @@ def format_downloads_menu() -> str:
         "• 🎛️ <b>DSP-студия:</b> 10-полосный EQ, Bass Boost, пространственный звук\n\n"
         "Доступны официальные дистрибутивы приложения:\n\n"
         "📱 <b>Android (APK):</b>\n"
-        "• <b>ARMv7 (armeabi-v7a, 46.6 МБ):</b> отправляется прямо в чат Telegram (подходит для 32/64-битных устройств).\n"
-        "• <b>ARM64 (49.3 МБ)</b> и <b>Universal APK (138.7 МБ):</b> прямая загрузка с GitHub Releases.\n"
-        "💻 <b>Windows (Setup.exe, 30.5 МБ):</b>\n"
+        "• <b>ARMv7 (armeabi-v7a, 46.5 МБ):</b> отправляется прямо в чат Telegram (подходит для 32/64-битных устройств).\n"
+        "• <b>ARM64 (49.1 МБ)</b> и <b>Universal APK (138.8 МБ):</b> прямая загрузка с GitHub Releases.\n"
+        "💻 <b>Windows (Setup.exe, 30.6 МБ):</b>\n"
         "• Полноценный установщик в 1 клик с ярлыком на рабочем столе (отправляется и в чат, и по ссылке).\n\n"
         "<i>Нажмите на кнопку нужной системы для моментальной загрузки по прямой ссылке или отправки в чат:</i>"
     )
@@ -303,13 +304,15 @@ def format_status_card(users_count: int, uptime_str: str, stats: Optional[dict] 
         "• Bandcamp • PromoDJ • Mixcloud • Apple Music • Spotify\n\n"
         f"{users_block}\n"
         f"⏱️ <b>Время непрерывной работы:</b> {uptime_str}\n"
-        "📦 <b>Версия релиза:</b> v2.8.0 Obsidian Stage"
+        "📦 <b>Версия релиза:</b> v2.9.0 Obsidian Architecture"
     )
 
 
 def format_features_card() -> str:
     return (
-        "✨ <b>Возможности Sonora Music v2.8.0:</b>\n"
+        "✨ <b>Возможности Sonora Music v2.9.0:</b>\n"
+        "• 🎧 <b>Глобальный мини-плеер и экспорт .mp3:</b> управление треком внизу каждого экрана (кроме Настроек) и сохранение музыки в реальный MP3.\n"
+        "• 👁️ <b>Образы маскота и Канеки Кен:</b> причёски для маскота, полный сет Канеки Кена и идеальная посадка на полоске перемотки.\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "1. 🎨 <b>Студия кастомизации & новые темы:</b>\n"
         "   Полный контроль над стилем: 8 цветовых акцентов (Aura Glow), адаптивные палитры, темный монохром и OLED режим.\n\n"
@@ -401,25 +404,25 @@ def get_apk_variants_keyboard(
     include_armv7_chat: bool = False,
     include_armv7_url: bool = False,
 ) -> InlineKeyboardMarkup:
-    arm64_url = get_release_asset_url("Sonora-v2.8.0-Android-arm64-v8a.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android-arm64-v8a.apk"
+    arm64_url = get_release_asset_url("Sonora-v2.9.0-Android-arm64-v8a.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-arm64-v8a.apk"
     )
-    armv7_url = get_release_asset_url("Sonora-v2.8.0-Android-armeabi-v7a.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android-armeabi-v7a.apk"
+    armv7_url = get_release_asset_url("Sonora-v2.9.0-Android-armeabi-v7a.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-armeabi-v7a.apk"
     )
-    universal_url = get_release_asset_url("Sonora-v2.8.0-Android.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android.apk"
+    universal_url = get_release_asset_url("Sonora-v2.9.0-Android.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android.apk"
     )
     rows = [
         [
             InlineKeyboardButton(
-                text="📱 Android ARM64 (49.3 МБ — GitHub)",
+                text="📱 Android ARM64 (49.1 МБ — GitHub)",
                 url=arm64_url,
             ),
         ],
         [
             InlineKeyboardButton(
-                text="📦 Universal APK (138.7 МБ — GitHub)",
+                text="📦 Universal APK (138.8 МБ — GitHub)",
                 url=universal_url,
             ),
         ],
@@ -429,7 +432,7 @@ def get_apk_variants_keyboard(
             0,
             [
                 InlineKeyboardButton(
-                    text="📱 Android ARMv7 (46.6 МБ — GitHub)",
+                    text="📱 Android ARMv7 (46.5 МБ — GitHub)",
                     url=armv7_url,
                 )
             ],
@@ -439,7 +442,7 @@ def get_apk_variants_keyboard(
             0,
             [
                 InlineKeyboardButton(
-                    text="📎 Получить совместимый ARMv7 APK (46.6 МБ) в чат",
+                    text="📎 Получить совместимый ARMv7 APK (46.5 МБ) в чат",
                     callback_data="send_apk_armv7",
                 )
             ],
@@ -450,33 +453,33 @@ def get_apk_variants_keyboard(
 
 def get_download_keyboard() -> InlineKeyboardMarkup:
     site_url = get_site_url()
-    universal_apk_url = get_release_asset_url("Sonora-v2.8.0-Android.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android.apk"
+    universal_apk_url = get_release_asset_url("Sonora-v2.9.0-Android.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android.apk"
     )
-    arm64_url = get_release_asset_url("Sonora-v2.8.0-Android-arm64-v8a.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android-arm64-v8a.apk"
+    arm64_url = get_release_asset_url("Sonora-v2.9.0-Android-arm64-v8a.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-arm64-v8a.apk"
     )
-    armv7_url = get_release_asset_url("Sonora-v2.8.0-Android-armeabi-v7a.apk") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android-armeabi-v7a.apk"
+    armv7_url = get_release_asset_url("Sonora-v2.9.0-Android-armeabi-v7a.apk") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-armeabi-v7a.apk"
     )
-    setup_url = get_release_asset_url("Sonora-v2.8.0-Setup.exe") or (
-        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Setup.exe"
+    setup_url = get_release_asset_url("Sonora-v2.9.0-Setup.exe") or (
+        f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Setup.exe"
     )
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="📱 Скачать для Android (Универсальный APK, 138.7 МБ)",
+                    text="📱 Скачать для Android (Универсальный APK, 138.8 МБ)",
                     url=universal_apk_url,
                 ),
             ],
             [
-                InlineKeyboardButton(text="📱 Android ARM64 (49.3 МБ)", url=arm64_url),
-                InlineKeyboardButton(text="📱 Android ARMv7 (46.6 МБ)", url=armv7_url),
+                InlineKeyboardButton(text="📱 Android ARM64 (49.1 МБ)", url=arm64_url),
+                InlineKeyboardButton(text="📱 Android ARMv7 (46.5 МБ)", url=armv7_url),
             ],
             [
                 InlineKeyboardButton(
-                    text="💻 Скачать для Windows (Установщик Setup.exe, 30.5 МБ)",
+                    text="💻 Скачать для Windows (Установщик Setup.exe, 30.6 МБ)",
                     url=setup_url,
                 ),
             ],
@@ -1131,16 +1134,16 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
         await callback.answer()
 
     async def _send_windows_setup(callback: types.CallbackQuery, _already_answered: bool = False):
-        filename = "Sonora-v2.8.0-Setup.exe"
+        filename = "Sonora-v2.9.0-Setup.exe"
         setup_path = _find_dl(filename)
         setup_url = get_release_asset_url(filename) or f"{GITHUB_RELEASE_BASE_URL}/{filename}"
-        portable_url = get_release_asset_url("Sonora-v2.8.0-Windows-x64-Portable.zip") or (
-            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Windows-x64-Portable.zip"
+        portable_url = get_release_asset_url("Sonora-v2.9.0-Windows-x64-Portable.zip") or (
+            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Windows-x64-Portable.zip"
         )
         kb = _Markup(
             inline_keyboard=[
-                [_Btn(text="⬇️ Прямая ссылка Setup.exe (30.5 МБ)", url=setup_url)],
-                [_Btn(text="📦 Windows Portable (.zip, 38.8 МБ)", url=portable_url)],
+                [_Btn(text="⬇️ Прямая ссылка Setup.exe (30.6 МБ)", url=setup_url)],
+                [_Btn(text="📦 Windows Portable (.zip, 38.5 МБ)", url=portable_url)],
                 [_Btn(text="◀️ Меню загрузок", callback_data="dl_menu")],
             ]
         )
@@ -1149,7 +1152,7 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
             file_path=setup_path,
             filename=filename,
             caption=(
-                "💻 <b>Официальный установщик Sonora Music v2.8.0 для Windows (Setup .exe, 30.5 МБ)</b>\n\n"
+                "💻 <b>Официальный установщик Sonora Music v2.9.0 для Windows (Setup .exe, 30.6 МБ)</b>\n\n"
                 "1 клик для установки, ярлык на рабочем столе, Студия кастомизации, Aura Glow, живые фоны и поддержка Hi-Res FLAC."
             ),
             reply_markup=kb,
@@ -1163,25 +1166,25 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
         _already_answered: bool = False,
     ):
         apk_path = _find_dl(filename)
-        arm64_url = get_release_asset_url("Sonora-v2.8.0-Android-arm64-v8a.apk") or (
-            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android-arm64-v8a.apk"
+        arm64_url = get_release_asset_url("Sonora-v2.9.0-Android-arm64-v8a.apk") or (
+            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-arm64-v8a.apk"
         )
-        uni_url = get_release_asset_url("Sonora-v2.8.0-Android.apk") or (
-            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Android.apk"
+        uni_url = get_release_asset_url("Sonora-v2.9.0-Android.apk") or (
+            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android.apk"
         )
         low_fn = filename.lower()
         is_armv7 = "armeabi-v7a" in low_fn or "armv7" in low_fn
         arch_label = (
-            "armeabi-v7a, 46.6 МБ"
+            "armeabi-v7a, 46.5 МБ"
             if is_armv7
-            else ("arm64-v8a, 49.3 МБ" if "arm64" in low_fn else "Universal APK, 138.7 МБ")
+            else ("arm64-v8a, 49.1 МБ" if "arm64" in low_fn else "Universal APK, 138.8 МБ")
         )
         caption = (
-            f"📱 <b>Официальный APK Sonora Music v2.8.0 для Android ({arch_label})</b>\n\n"
+            f"📱 <b>Официальный APK Sonora Music v2.9.0 для Android ({arch_label})</b>\n\n"
             "Студия кастомизации, Aura Glow, живые фоны, синхронные тексты LRC и 18 платформ без рекламы.\n\n"
             f"🔗 <b>Другие сборки на GitHub Releases:</b>\n"
-            f"• <a href=\"{arm64_url}\">ARM64 (49.3 МБ, для современных 64-bit)</a>\n"
-            f"• <a href=\"{uni_url}\">Universal APK (138.7 МБ, все архитектуры)</a>"
+            f"• <a href=\"{arm64_url}\">ARM64 (49.1 МБ, для современных 64-bit)</a>\n"
+            f"• <a href=\"{uni_url}\">Universal APK (138.8 МБ, все архитектуры)</a>"
         )
         await send_file_with_cleanup(
             callback=callback,
@@ -1202,16 +1205,16 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
 
     @dp.callback_query(F.data == "send_portable")
     async def on_send_portable_callback(callback: types.CallbackQuery):
-        filename = "Sonora-v2.8.0-Windows-x64-Portable.zip"
+        filename = "Sonora-v2.9.0-Windows-x64-Portable.zip"
         portable_path = _find_dl(filename)
         portable_url = get_release_asset_url(filename) or f"{GITHUB_RELEASE_BASE_URL}/{filename}"
-        setup_url = get_release_asset_url("Sonora-v2.8.0-Setup.exe") or (
-            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.8.0-Setup.exe"
+        setup_url = get_release_asset_url("Sonora-v2.9.0-Setup.exe") or (
+            f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Setup.exe"
         )
         kb = _Markup(
             inline_keyboard=[
-                [_Btn(text="⬇️ Прямая ссылка Portable (.zip, 38.8 МБ)", url=portable_url)],
-                [_Btn(text="💻 Windows Setup (.exe, 30.5 МБ)", url=setup_url)],
+                [_Btn(text="⬇️ Прямая ссылка Portable (.zip, 38.5 МБ)", url=portable_url)],
+                [_Btn(text="💻 Windows Setup (.exe, 30.6 МБ)", url=setup_url)],
                 [_Btn(text="◀️ Меню загрузок", callback_data="dl_menu")],
             ]
         )
@@ -1220,7 +1223,7 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
             file_path=portable_path,
             filename=filename,
             caption=(
-                "📦 <b>Портативная версия Sonora Music v2.8.0 для Windows x64 (.zip, 38.8 МБ)</b>\n\n"
+                "📦 <b>Портативная версия Sonora Music v2.9.0 для Windows x64 (.zip, 38.5 МБ)</b>\n\n"
                 "Не требует установки — просто распакуйте архив и запустите Sonora."
             ),
             reply_markup=kb,
@@ -1230,27 +1233,27 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
     @dp.callback_query(F.data.in_(["send_apk", "send_apk_doc"]))
     async def on_send_apk_doc_callback(callback: types.CallbackQuery):
         target_apk = (
-            "Sonora-v2.8.0-Android.apk"
+            "Sonora-v2.9.0-Android.apk"
             if has_custom_telegram_api_server()
-            else "Sonora-v2.8.0-Android-armeabi-v7a.apk"
+            else "Sonora-v2.9.0-Android-armeabi-v7a.apk"
         )
         await _send_android_apk(callback, target_apk)
 
     @dp.callback_query(F.data == "send_apk_armv7")
     async def on_send_apk_armv7_callback(callback: types.CallbackQuery):
-        await _send_android_apk(callback, "Sonora-v2.8.0-Android-armeabi-v7a.apk")
+        await _send_android_apk(callback, "Sonora-v2.9.0-Android-armeabi-v7a.apk")
 
     @dp.callback_query(F.data == "send_apk_arm64")
     async def on_send_apk_arm64_callback(callback: types.CallbackQuery):
-        await _send_android_apk(callback, "Sonora-v2.8.0-Android-arm64-v8a.apk")
+        await _send_android_apk(callback, "Sonora-v2.9.0-Android-arm64-v8a.apk")
 
     @dp.callback_query(F.data == "send_all")
     async def on_send_all_callback(callback: types.CallbackQuery):
         await _send_windows_setup(callback)
         target_apk = (
-            "Sonora-v2.8.0-Android.apk"
+            "Sonora-v2.9.0-Android.apk"
             if has_custom_telegram_api_server()
-            else "Sonora-v2.8.0-Android-armeabi-v7a.apk"
+            else "Sonora-v2.9.0-Android-armeabi-v7a.apk"
         )
         await _send_android_apk(callback, target_apk, _already_answered=True)
 
@@ -1464,7 +1467,7 @@ def register_bot_handlers(dp, bot, runtime=None) -> dict:
                 text_lines.extend([
                     "━━━━━━━━━━━━━━━━━━━━━━",
                     f"<b>#{idx}. Тикет <code>#{tid}</code></b> {cat_icon} {cat_name} | {st_icon} <b>{st_name}</b>",
-                    f"📅 <code>{date}</code> | 💻 <code>{html.escape(r.get('version', 'v2.8.0'))}</code> | 🌐 {r.get('source', 'website')}",
+                    f"📅 <code>{date}</code> | 💻 <code>{html.escape(r.get('version', 'v2.9.0'))}</code> | 🌐 {r.get('source', 'website')}",
                     f"👤 <b>От:</b> {name} (<code>{contact}</code>)",
                     f"📝 <i>«{msg_preview}»</i>",
                 ])

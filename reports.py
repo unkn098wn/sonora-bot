@@ -46,7 +46,7 @@ class ReportsManager:
         name: str,
         contact: str,
         message: str,
-        version: str = "v2.8.0",
+        version: str = "v2.9.0",
         source: str = "website",
         telegram_id: Optional[int] = None,
         attachment_path: Optional[str] = None,

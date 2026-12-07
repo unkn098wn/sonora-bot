@@ -448,7 +448,7 @@ class EmailService:
                 headers={
                     "Authorization": f"Bearer {self.resend_api_key}",
                     "Content-Type": "application/json",
-                    "User-Agent": "Sonora-Music-Bot/2.8.0",
+                    "User-Agent": "Sonora-Music-Bot/2.9.0",
                 },
                 method="POST",
             )
