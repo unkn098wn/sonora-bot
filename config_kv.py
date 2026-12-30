@@ -106,7 +106,7 @@ SONORA_CF_WORKER_URL = resolve_site_url(
 )
 SONORA_SYNC_SECRET = os.getenv("SONORA_SYNC_SECRET", "").strip()
 
-RELEASE_TAG = "v2.9.0"
+RELEASE_TAG = "v3.0.0"
 GITHUB_RELEASE_BASE_URL = f"https://github.com/unkn098wn/sonora-website/releases/download/{RELEASE_TAG}"
 
 # Standard Telegram Bot API limit is 50 MB; custom Local Bot API (TELEGRAM_API_SERVER) supports 2 GB.
@@ -114,65 +114,65 @@ STANDARD_TELEGRAM_MAX_FILE_BYTES = 50 * 1000 * 1000
 CUSTOM_TELEGRAM_MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024
 
 RELEASE_ASSETS: Dict[str, dict] = {
-    "Sonora-v2.9.0-Setup.exe": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Setup.exe",
-        "aliases": ("Sonora-v2.9.0-Windows-x64-Setup.exe",),
-        "size": 32076588,
+    "Sonora-v3.0.0-Setup.exe": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Setup.exe",
+        "aliases": ("Sonora-v3.0.0-Windows-x64-Setup.exe",),
+        "size": 32102227,
     },
-    "Sonora-v2.9.0-Windows-x64-Setup.exe": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Windows-x64-Setup.exe",
-        "aliases": ("Sonora-v2.9.0-Setup.exe",),
-        "size": 32076588,
+    "Sonora-v3.0.0-Windows-x64-Setup.exe": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Windows-x64-Setup.exe",
+        "aliases": ("Sonora-v3.0.0-Setup.exe",),
+        "size": 32102227,
     },
-    "Sonora-v2.9.0-Windows-x64-Portable.zip": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Windows-x64-Portable.zip",
+    "Sonora-v3.0.0-Windows-x64-Portable.zip": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Windows-x64-Portable.zip",
         "aliases": (),
-        "size": 40411775,
+        "size": 40455584,
     },
-    "Sonora-v2.9.0-Android-armeabi-v7a.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-armeabi-v7a.apk",
-        "aliases": ("Sonora-v2.9.0-Android-ARMv7.apk",),
-        "size": 48762120,
+    "Sonora-v3.0.0-Android-armeabi-v7a.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-armeabi-v7a.apk",
+        "aliases": ("Sonora-v3.0.0-Android-ARMv7.apk",),
+        "size": 48844136,
     },
-    "Sonora-v2.9.0-Android-ARMv7.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-ARMv7.apk",
-        "aliases": ("Sonora-v2.9.0-Android-armeabi-v7a.apk",),
-        "size": 48762120,
+    "Sonora-v3.0.0-Android-ARMv7.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-ARMv7.apk",
+        "aliases": ("Sonora-v3.0.0-Android-armeabi-v7a.apk",),
+        "size": 48844136,
     },
-    "Sonora-v2.9.0-Android-arm64-v8a.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-arm64-v8a.apk",
-        "aliases": ("Sonora-v2.9.0-Android-ARM64.apk",),
-        "size": 51515176,
+    "Sonora-v3.0.0-Android-arm64-v8a.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-arm64-v8a.apk",
+        "aliases": ("Sonora-v3.0.0-Android-ARM64.apk",),
+        "size": 51646344,
     },
-    "Sonora-v2.9.0-Android-ARM64.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-ARM64.apk",
-        "aliases": ("Sonora-v2.9.0-Android-arm64-v8a.apk",),
-        "size": 51515176,
+    "Sonora-v3.0.0-Android-ARM64.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-ARM64.apk",
+        "aliases": ("Sonora-v3.0.0-Android-arm64-v8a.apk",),
+        "size": 51646344,
     },
-    "Sonora-v2.9.0-Android.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android.apk",
-        "aliases": ("Sonora-v2.9.0-Android-Universal.apk", "Sonora-v2.9.0-Android-Universal-Release.apk"),
-        "size": 145533496,
+    "Sonora-v3.0.0-Android.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android.apk",
+        "aliases": ("Sonora-v3.0.0-Android-Universal.apk", "Sonora-v3.0.0-Android-Universal-Release.apk"),
+        "size": 145877656,
     },
-    "Sonora-v2.9.0-Android-Universal.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-Universal.apk",
-        "aliases": ("Sonora-v2.9.0-Android.apk", "Sonora-v2.9.0-Android-Universal-Release.apk"),
-        "size": 145533496,
+    "Sonora-v3.0.0-Android-Universal.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-Universal.apk",
+        "aliases": ("Sonora-v3.0.0-Android.apk", "Sonora-v3.0.0-Android-Universal-Release.apk"),
+        "size": 145877656,
     },
-    "Sonora-v2.9.0-Android-Universal-Release.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-Universal-Release.apk",
-        "aliases": ("Sonora-v2.9.0-Android.apk", "Sonora-v2.9.0-Android-Universal.apk"),
-        "size": 145533496,
+    "Sonora-v3.0.0-Android-Universal-Release.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-Universal-Release.apk",
+        "aliases": ("Sonora-v3.0.0-Android.apk", "Sonora-v3.0.0-Android-Universal.apk"),
+        "size": 145877656,
     },
-    "Sonora-v2.9.0-Android-x86_64.apk": {
-        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v2.9.0-Android-x86_64.apk",
+    "Sonora-v3.0.0-Android-x86_64.apk": {
+        "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-x86_64.apk",
         "aliases": (),
-        "size": 57222806,
+        "size": 57353974,
     },
     "checksums.sha256": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/checksums.sha256",
         "aliases": (),
-        "size": 1113,
+        "size": 1102,
     },
 }
 
@@ -291,7 +291,7 @@ async def ensure_download_file(
     downloads_dir: Optional[str] = None,
     timeout_sec: float = 180.0,
 ) -> Optional[str]:
-    """Returns local path to a release asset, downloading and caching it from GitHub Releases v2.9.0 if missing."""
+    """Returns local path to a release asset, downloading and caching it from GitHub Releases v3.0.0 if missing."""
     existing = find_download_file(filename, downloads_dir=downloads_dir)
     if existing:
         return existing
@@ -319,7 +319,7 @@ async def ensure_download_file(
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout_sec)) as session:
                 async with session.get(
                     url,
-                    headers={"User-Agent": "SonoraAuthBot/2.9.0"},
+                    headers={"User-Agent": "SonoraAuthBot/3.0.0"},
                     allow_redirects=True,
                 ) as resp:
                     if resp.status != 200:
@@ -487,7 +487,7 @@ class CloudflareKVClient:
 
     def _headers(self) -> Dict[str, str]:
         h = {
-            "User-Agent": "SonoraAuthBot/2.9.0",
+            "User-Agent": "SonoraAuthBot/3.0.0",
             "Content-Type": "application/json",
         }
         if self.sync_secret:

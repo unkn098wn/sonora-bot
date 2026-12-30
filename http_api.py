@@ -262,7 +262,7 @@ def create_http_app(runtime=None) -> web.Application:
         return web.json_response({
             "status": "online",
             "service": "SonoraAuthBot Gateway",
-            "version": "2.9.0",
+            "version": "3.0.0",
             "bot_username": BOT_USERNAME,
             "users_count": _um().get_cached_total_users(),
             "stats": stats,
@@ -334,7 +334,7 @@ def create_http_app(runtime=None) -> web.Application:
             try:
                 cf_url = f"{base_url}/api/library/sync?account_id={urllib.parse.quote(account_id)}"
                 async with aiohttp.ClientSession() as session:
-                    async with session.get(cf_url, headers={"User-Agent": "SonoraAuthBot/2.9.0"}, timeout=aiohttp.ClientTimeout(total=5)) as resp:
+                    async with session.get(cf_url, headers={"User-Agent": "SonoraAuthBot/3.0.0"}, timeout=aiohttp.ClientTimeout(total=5)) as resp:
                         if resp.status == 200:
                             cf_data = await resp.json()
                             if cf_data.get("library"):
@@ -384,7 +384,7 @@ def create_http_app(runtime=None) -> web.Application:
                         async with session.post(
                             cf_url,
                             json={"account_id": account_id, "library": library},
-                            headers={"User-Agent": "SonoraAuthBot/2.9.0"},
+                            headers={"User-Agent": "SonoraAuthBot/3.0.0"},
                             timeout=aiohttp.ClientTimeout(total=5),
                         ) as resp:
                             if 200 <= resp.status < 300:
@@ -411,7 +411,7 @@ def create_http_app(runtime=None) -> web.Application:
             name = (body.get("name") or "Слушатель Sonora").strip()
             contact = (body.get("contact") or "").strip()
             message = (body.get("message") or "").strip()
-            version = (body.get("version") or "v2.9.0").strip()
+            version = (body.get("version") or "v3.0.0").strip()
             source = (body.get("source") or "website").strip()
 
             if not message:
@@ -824,37 +824,37 @@ def create_http_app(runtime=None) -> web.Application:
 
     async def handle_version(_request: web.Request) -> web.Response:
         return web.json_response({
-            "version": "2.9.0",
-            "build_number": 9,
-            "tag_name": "v2.9.0",
-            "release_notes": "Sonora 2.9.0: Глобальный мини-плеер внизу на всех экранах (кроме Настроек и Плеера); причёски для маскота и полный образ Канеки Кена; исправленная посадка маскота на полоске перемотки в плеере и на всех поверхностях; сохранение треков и ремиксов в валидный .mp3 на Windows и Android; очистка и модульность кода, исправленные ссылки сайта и прямая выдача APK/EXE в Telegram-боте.",
-            "download_url_windows": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Setup.exe",
-            "download_url_android": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk",
+            "version": "3.0.0",
+            "build_number": 10,
+            "tag_name": "v3.0.0",
+            "release_notes": "Sonora 3.0.0: Плавная аудио-реактивность и танцы маскота без резких переходов; ускоренная параллельная «Моя волна» с защитой от гонок; обновлённые клиенты YouTube/Innertube и надёжное восстановление потоков при обрывах; исправленный сброс громкости, экспорт MP3 и полностью адаптированная светлая минималистичная тема.",
+            "download_url_windows": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Setup.exe",
+            "download_url_android": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android.apk",
             "assets": [
                 {
-                    "name": "Sonora-v2.9.0-Setup.exe",
-                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Setup.exe",
-                    "size": 32076588,
+                    "name": "Sonora-v3.0.0-Setup.exe",
+                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Setup.exe",
+                    "size": 32102227,
                 },
                 {
-                    "name": "Sonora-v2.9.0-Android-arm64-v8a.apk",
-                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-arm64-v8a.apk",
-                    "size": 51515176,
+                    "name": "Sonora-v3.0.0-Android-arm64-v8a.apk",
+                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android-arm64-v8a.apk",
+                    "size": 51646344,
                 },
                 {
-                    "name": "Sonora-v2.9.0-Android-armeabi-v7a.apk",
-                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android-armeabi-v7a.apk",
-                    "size": 48762120,
+                    "name": "Sonora-v3.0.0-Android-armeabi-v7a.apk",
+                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android-armeabi-v7a.apk",
+                    "size": 48844136,
                 },
                 {
-                    "name": "Sonora-v2.9.0-Android.apk",
-                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/Sonora-v2.9.0-Android.apk",
-                    "size": 145533496,
+                    "name": "Sonora-v3.0.0-Android.apk",
+                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Android.apk",
+                    "size": 145877656,
                 },
                 {
                     "name": "checksums.sha256",
-                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v2.9.0/checksums.sha256",
-                    "size": 1113,
+                    "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/checksums.sha256",
+                    "size": 1102,
                 },
             ],
         })

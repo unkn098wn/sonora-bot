@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sonora Music — Telegram Auth, Registration & OAuth Gateway (SonoraAuthBot v2.9.0)
+Sonora Music — Telegram Auth, Registration & OAuth Gateway (SonoraAuthBot v3.0.0)
 Entrypoint and public compatibility facade.
 """
 
@@ -198,7 +198,7 @@ async def main():
     require_bot_token(BOT_TOKEN or None)
 
     logger.info("=" * 60)
-    logger.info("  SONORA MUSIC — TELEGRAM AUTH BOT & OAUTH GATEWAY 2.9.0")
+    logger.info("  SONORA MUSIC — TELEGRAM AUTH BOT & OAUTH GATEWAY 3.0.0")
     logger.info("=" * 60)
 
     asyncio.create_task(session_manager.background_janitor())
