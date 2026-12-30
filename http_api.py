@@ -834,7 +834,7 @@ def create_http_app(runtime=None) -> web.Application:
                 {
                     "name": "Sonora-v3.0.0-Setup.exe",
                     "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/Sonora-v3.0.0-Setup.exe",
-                    "size": 32102227,
+                    "size": 32100395,
                 },
                 {
                     "name": "Sonora-v3.0.0-Android-arm64-v8a.apk",
@@ -854,7 +854,7 @@ def create_http_app(runtime=None) -> web.Application:
                 {
                     "name": "checksums.sha256",
                     "browser_download_url": "https://github.com/unkn098wn/sonora-website/releases/download/v3.0.0/checksums.sha256",
-                    "size": 1102,
+                    "size": 1113,
                 },
             ],
         })

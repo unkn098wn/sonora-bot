@@ -117,17 +117,17 @@ RELEASE_ASSETS: Dict[str, dict] = {
     "Sonora-v3.0.0-Setup.exe": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Setup.exe",
         "aliases": ("Sonora-v3.0.0-Windows-x64-Setup.exe",),
-        "size": 32102227,
+        "size": 32100395,
     },
     "Sonora-v3.0.0-Windows-x64-Setup.exe": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Windows-x64-Setup.exe",
         "aliases": ("Sonora-v3.0.0-Setup.exe",),
-        "size": 32102227,
+        "size": 32100395,
     },
     "Sonora-v3.0.0-Windows-x64-Portable.zip": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Windows-x64-Portable.zip",
         "aliases": (),
-        "size": 40455584,
+        "size": 40456485,
     },
     "Sonora-v3.0.0-Android-armeabi-v7a.apk": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/Sonora-v3.0.0-Android-armeabi-v7a.apk",
@@ -172,7 +172,7 @@ RELEASE_ASSETS: Dict[str, dict] = {
     "checksums.sha256": {
         "url": f"{GITHUB_RELEASE_BASE_URL}/checksums.sha256",
         "aliases": (),
-        "size": 1102,
+        "size": 1113,
     },
 }
 
